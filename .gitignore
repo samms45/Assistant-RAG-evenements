@@ -1,0 +1,15 @@
+# Environnement virtuel (reproductible via pyproject.toml + uv.lock)
+.venv/
+
+# Secrets — NE JAMAIS versionner la clé API
+.env
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Index Faiss et données brutes volumineuses (reconstructibles)
+*.faiss
+*.index
+data/raw/

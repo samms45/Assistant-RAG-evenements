@@ -1,0 +1,24 @@
+# ============================================================
+# Projet RAG — Assistant événements culturels (Open Agenda)
+# Dépendances testées le 2026-11-19
+# ============================================================
+
+# --- Cœur RAG ---
+langchain==1.5.2              # framework d'orchestration
+langchain-community==0.4.2    # intégration FAISS (vectorstore)
+langchain-mistralai==1.2.0    # ChatMistralAI (génération) + MistralAIEmbeddings
+faiss-cpu==1.16.0             # base vectorielle (CPU, portable)
+
+# --- Données ---
+pandas==3.1.1                 # manipulation des événements
+requests==2.34.2              # appels à l'API Open Agenda
+
+# --- API REST ---
+fastapi==0.165.0              # framework API
+uvicorn==0.54.0               # serveur pour lancer l'API
+
+# --- Configuration / secrets ---
+python-dotenv==1.2.4          # chargement du fichier .env (clé API)
+
+# --- Tests ---
+pytest==9.2.0                 # tests unitaires
