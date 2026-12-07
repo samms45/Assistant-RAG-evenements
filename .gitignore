@@ -13,3 +13,4 @@ __pycache__/
 *.faiss
 *.index
 data/raw/
+data/index_faiss/

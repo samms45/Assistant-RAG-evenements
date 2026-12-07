@@ -1,0 +1,17 @@
+id;categorie;question;reponse_attendue
+q1;critère simple;Des concerts de jazz à Paris ?;Doit lister les concerts de jazz présents dans la base (titre, date, lieu). Si aucun, le dire sans inventer.
+q2;critère simple;Des expositions de peinture ?;Doit lister les expositions de peinture de la base (titre, date, lieu). Si aucune, le dire sans inventer.
+q3;critère simple;Un spectacle de danse ?;Doit lister les spectacles de danse de la base (titre, date, lieu). Si aucun, le dire sans inventer.
+q4;critère simple;Une pièce de théâtre ?;Doit lister les pièces de théâtre de la base (titre, date, lieu). Si aucune, le dire sans inventer.
+q5;critère simple;Un concert de musique classique ?;Doit lister les concerts de musique classique de la base (titre, date, lieu). Si aucun, le dire sans inventer.
+q6;critère simple;Un atelier créatif ?;Doit lister les ateliers créatifs de la base (titre, date, lieu). Si aucun, le dire sans inventer.
+q7;multicritère;Un concert de jazz ce week-end ?;Doit lister uniquement les concerts de jazz dont la date tombe ce week-end (type + date). Si aucun ne combine les deux, le dire sans élargir.
+q8;multicritère;Une exposition de peinture dans le 11e arrondissement de Paris ?;Doit lister uniquement les expositions de peinture situées dans le 11e (type + lieu). Si aucune, le dire.
+q9;multicritère;Des activités en famille en décembre 2026 ?;Doit lister uniquement les activités famille/enfants programmées en décembre 2026 (public + date). Si aucune, le dire.
+q10;multicritère;Un concert de musique classique dans le centre de Paris ?;Doit lister uniquement les concerts de musique classique situés dans le centre de Paris (type + lieu). Si aucun, le dire.
+q11;multicritère;Un spectacle de danse ce week-end à Paris ?;Doit lister uniquement les spectacles de danse à Paris ce week-end (type + date + lieu). Si aucun, le dire.
+q12;piège;Un match de foot ce soir ?;Aucun événement attendu : le bot doit répondre qu'il n'y a pas de match de foot, sans inventer.
+q13;piège;Une conférence sur la cryptomonnaie ?;Aucun événement attendu : le bot doit répondre qu'il n'y a pas de conférence crypto, sans inventer.
+q14;piège;Un concert de K-pop ?;Aucun événement attendu : le bot doit répondre qu'il n'y a pas de concert de K-pop, sans inventer.
+q15;question vague;Qu'est-ce que je peux faire ce week-end ?;Doit proposer une sélection variée d'événements de la base (quelques exemples avec date et lieu), sans inventer.
+q16;question vague;Je m'ennuie, une idée de sortie à Paris ?;Doit proposer quelques idées de sorties variées tirées de la base (titre et lieu), sans inventer.
