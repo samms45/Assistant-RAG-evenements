@@ -1,0 +1,32 @@
+name: CI - Controle qualite RAG
+
+# --- Quand le robot se declenche ---
+on:
+  push:
+    branches: [ main ]     # a chaque push sur main
+  workflow_dispatch:       # + un bouton "Run workflow" manuel sur GitHub
+
+jobs:
+  evaluation:
+    runs-on: ubuntu-latest   # une machine Linux fournie gratuitement par GitHub
+
+    steps:
+      # 1) recuperer ton code
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      # 2) installer Python (meme version que ton Dockerfile)
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 3) installer les dependances (depuis requirements.txt deja commite)
+      - name: Installer les dependances
+        run: pip install -r requirements.txt
+
+      # 4) lancer le controle qualite
+      - name: Controle qualite du RAG (Ragas)
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}   # cle lue depuis GitHub Secrets
+        run: python scripts/ci_evaluation_rag.py
