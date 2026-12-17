@@ -29,7 +29,7 @@ logging.basicConfig(level=logging.WARNING)
 load_dotenv()                               # charge GOOGLE_API_KEY (.env en local, secret en CI)
 
 MODELE_JUGE  = "gemini-3.5-flash-lite"      # le correcteur
-NB_QUESTIONS = 5                            # petit échantillon (quota CI)
+NB_QUESTIONS = 3                            # petit échantillon (quota CI)
 JEU_TEST     = "data/jeu_test_annote.csv"   # questions + réponses attendues (commité)
 
 
