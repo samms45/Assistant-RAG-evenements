@@ -1,0 +1,36 @@
+# Environnement et secrets (CRITIQUE)
+.venv/
+.env
+.git/
+.gitignore
+
+# Caches Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Code non-runtime (dev / build / tests)
+scripts/
+tests/
+api_test.py
+
+# Notebooks et docs
+*.ipynb
+docs/
+README.md
+
+# Données brutes / intermédiaires / générées
+evenements-publics-openagenda.csv
+apercu_450.csv
+data/processed/
+data/evaluation_resultats.csv
+data/evaluation_resultats.xlsx
+data/ragas_resultats.csv
+
+# Fichiers de config/build inutiles dans l'image
+Dockerfile
+.dockerignore
+pyproject.toml
+uv.lock
+.python-version
+.env.example
