@@ -46,19 +46,47 @@ def ask(requete: Question):
     return {"reponse": reponse}
 
 
+
 @app.post("/rebuild", summary="Reconstruire l'index vectoriel")
 def rebuild():
-    """
-    Reconstruit l'index Faiss à partir du CSV des événements, puis le recharge en mémoire.
+    """Reconstruit l'index Faiss depuis le CSV, avec des erreurs explicites
+    et une validation du nombre d'événements indexés."""
 
-    Opération **lourde** (~quelques minutes, re-vectorisation). `500` si la reconstruction échoue.
-    """
+    # --- 1) Lire le CSV (causes distinctes) ---
     try:
         df = pd.read_csv(CSV_PROPRE, sep=";")
+    except FileNotFoundError:
+        raise HTTPException(status_code=500,
+                            detail=f"Fichier de données introuvable : {CSV_PROPRE}")
+    except (pd.errors.EmptyDataError, pd.errors.ParserError) as e:
+        raise HTTPException(status_code=500,
+                            detail=f"CSV illisible ou vide : {e}")
+
+    # --- 2) Valider l'entrée : un CSV sans ligne ne doit pas reconstruire ---
+    if df.empty:
+        raise HTTPException(status_code=500,
+                            detail="Le CSV ne contient aucune ligne : reconstruction annulée.")
+
+    # --- 3) Construire documents + index (ici peut échouer Gemini / embeddings) ---
+    try:
         documents = construire_documents(df)
         vectorstore = vectoriser_et_indexer(documents)
+    except Exception as e:
+        raise HTTPException(status_code=500,
+                            detail=f"Échec de l'indexation (Gemini/embeddings ou données) : {e}")
+
+    # --- 4) Valider la sortie : jamais sauvegarder un index vide ---
+    nb = vectorstore.index.ntotal
+    if nb == 0:
+        raise HTTPException(status_code=500,
+                            detail="Aucun événement indexé : l'index vide n'a pas été sauvegardé.")
+
+    # --- 5) Sauvegarder + recharger (séparé pour un message clair) ---
+    try:
         sauvegarder_index(vectorstore)
         rag.recharger_index()
-    except Exception:
-        raise HTTPException(status_code=500, detail="Erreur lors de la reconstruction de l'index.")
-    return {"message": f"Index reconstruit : {vectorstore.index.ntotal} événements."}
+    except Exception as e:
+        raise HTTPException(status_code=500,
+                            detail=f"Index reconstruit mais échec de la sauvegarde/rechargement : {e}")
+
+    return {"message": f"Index reconstruit : {nb} événements."}
