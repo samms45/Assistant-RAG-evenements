@@ -30,3 +30,11 @@ jobs:
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}   # cle lue depuis GitHub Secrets
         run: python scripts/ci_evaluation_rag.py
+
+      # 5) archiver le CSV de resultats (telechargeable apres le run)
+      - name: Archiver les resultats d'evaluation
+        if: always()                       # uploade meme si l'etape 4 a echoue
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-ragas
+          path: data/ci_eval_resultats.csv
