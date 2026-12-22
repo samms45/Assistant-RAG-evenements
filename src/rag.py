@@ -4,6 +4,8 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from src.indexation import charger_index
 
+from datetime import datetime
+
 logger = logging.getLogger(__name__)
 load_dotenv()  # charge GOOGLE_API_KEY (la même que l'embedding)
 
@@ -43,8 +45,10 @@ def recharger_index():
 _PROMPT = ChatPromptTemplate.from_template(
     "Tu es un assistant culturel pour des événements à Paris.\n"
     "Réponds à la question en t'appuyant UNIQUEMENT sur les événements ci-dessous.\n"
-    "Réponds en français, clairement, en citant la date et le lieu.\n"
     "Si aucun événement ne correspond, dis-le simplement sans rien inventer.\n\n"
+    "Format de la réponse :\n"
+    "- commence par une courte phrase d'introduction ;\n"
+    "- puis liste les événements, un par ligne, ainsi : « Titre — date — lieu ».\n\n"
     "Événements :\n{contexte}\n\n"
     "Question : {question}"
 )
@@ -59,6 +63,17 @@ def _extraire_texte(reponse):
     return "".join(b.get("text", "") for b in contenu if isinstance(b, dict))
 
 
+def _formater_date(valeur):
+    """'2026-11-28 18:30:00+00:00' -> '28/11/2026 à 18h30' (sinon renvoie la valeur brute)."""
+    if not valeur:
+        return ""
+    try:
+        d = datetime.fromisoformat(str(valeur))
+        return d.strftime("%d/%m/%Y à %Hh%M")
+    except ValueError:
+        return str(valeur)
+
+
 def _formater_contexte(documents):
     """Transforme les Documents récupérés en un bloc de texte lisible pour le LLM."""
     blocs = []
@@ -66,7 +81,7 @@ def _formater_contexte(documents):
         m = d.metadata
         blocs.append(
             f"- Titre : {m.get('Titre', '')}\n"
-            f"  Date : {m.get('Première date - Début', '')}\n"
+            f"  Date : {_formater_date(m.get('Première date - Début', ''))}\n"
             f"  Lieu : {m.get('Nom du lieu', '')}, {m.get('Adresse', '')}\n"
             f"  Description : {m.get('Description', '')}"
         )
