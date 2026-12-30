@@ -124,7 +124,7 @@ Ce n'est donc **pas une agrégation** : on ne regroupe pas les événements entr
 ### Embedding
 
 - **Modèle** : `gemini-embedding-001`.
-- **Dimensionnalité** : 3072 (valeur par défaut de `gemini-embedding-001`) — *à confirmer précisément via `vectorstore.index.d`*.
+- **Dimensionnalité** : **3072** (vérifiée sur l'index Faiss).
 - **Normalisation** : vecteurs **normalisés (L2)** → recherche Faiss par **similarité cosinus**.
 - **Logique de batch** : envoi **par lots de 90** documents, **pause de 61 s** entre chaque lot pour respecter le **quota gratuit** d'embeddings → pour 450 événements = **5 lots**, soit ~4 pauses ≈ **4 à 5 minutes** au total.
 
@@ -155,11 +155,7 @@ La fiabilité « anti-hallucination » vient **du prompt**, pas de Faiss. Le pro
 - **citer la date et le lieu** de chaque événement ;
 - **dire clairement quand aucun événement ne correspond**, sans rien inventer.
 
-**Où le prompt agit dans la chaîne.** Le prompt se construit en **deux temps**, tous deux dans l'étape **A** :
-1. *définir* le gabarit — `ChatPromptTemplate.from_template(...)` : le texte à trous + les consignes ;
-2. *remplir* les trous `{contexte}` et `{question}` — `format_messages(...)` injecte les événements récupérés (sortie du **R**) et la question.
-
-C'est ensuite l'étape **G** qui envoie ce prompt rempli au LLM (`_llm.invoke(...)`). Le prompt relève donc de l'**A** ; ses consignes **cadrent** le **G**.
+**Construction du prompt.** Le prompt se construit en deux temps : `ChatPromptTemplate.from_template(...)` définit le gabarit (texte à trous + consignes), puis `format_messages(...)` injecte le contexte (événements récupérés) et la question avant l'envoi au LLM (`_llm.invoke(...)`).
 
 (Extrait du prompt en annexe **§ 10**.)
 
@@ -209,7 +205,7 @@ L'API est le **point d'entrée** du système : elle reçoit les questions et ren
 
 ### Framework — FastAPI
 
-**FastAPI** est un framework web Python moderne pour construire des API REST. Il a été choisi pour :
+**FastAPI** a été choisi pour :
 - la **validation automatique** des entrées (via pydantic) ;
 - la **documentation Swagger** générée automatiquement (`/docs`) ;
 - sa **rapidité** et sa **simplicité**.
@@ -222,29 +218,14 @@ L'API est le **point d'entrée** du système : elle reçoit les questions et ren
 | `/ask` | **POST** | Poser une question → réponse du RAG |
 | `/rebuild` | **POST** | Reconstruire l'index vectoriel |
 
-**GET ou POST ?** **GET = lire** (pas de body, ne change rien) → `/statut`. **POST = envoyer des données / déclencher une action** → `/ask` (envoie la question dans le body), `/rebuild` (déclenche la reconstruction).
-
 ### Format des requêtes / réponses
 
 - `/ask` — requête JSON `{"question": "..."}` **validée par un modèle pydantic** ; réponse JSON `{"reponse": "..."}`.
 - Un JSON mal formé (champ manquant) → **`422` automatique** (pydantic).
 
-### Comment appeler l'API (3 façons)
+### Comment appeler l'API
 
-C'est tout l'intérêt d'une API : **n'importe quel client peut la consommer**, de 3 manières complémentaires.
-
-| Façon | Pour quoi faire |
-|---|---|
-| **Swagger** (`/docs`) | tester **à la main** dans le navigateur (en un clic) |
-| **curl** (terminal) | tester **vite**, en une seule commande |
-| **`requests`** (Python) | appeler depuis **du code** → permet d'**automatiser** (nos tests) ou d'être **consommé par un autre service** |
-
-**Pourquoi `requests`** : c'est la librairie Python qui envoie des requêtes HTTP → elle appelle l'API **comme un vrai client**. C'est elle qui rend nos tests **fonctionnels** (on passe par HTTP, pas par un appel direct à la fonction).
-
-Exemple minimal :
-```python
-requests.post(".../ask", json={"question": "des concerts de jazz à Paris ?"})
-```
+L'API est consommable par n'importe quel client : **Swagger** (`/docs`) pour un test manuel, **curl** en ligne de commande, ou un **client Python** (`requests`) pour l'automatisation (tests) ou une consommation par un autre service.
 
 ### Tests effectués (et pourquoi)
 
@@ -426,5 +407,3 @@ _PROMPT = ChatPromptTemplate.from_template(
   "reponse": "Voici les concerts de jazz actuellement programmés à Paris :\n\n- Soirée 'Brasil e Jazz' ! — 28/11/2026 à 18h30 — JASS CLUB, 141 Rue de Tolbiac, Paris\n- #RDVavec... JOANNE DOLLY — 11/12/2026 à 17h00 — Le Baiser Salé, 58 Rue des Lombards, 75001 Paris\n- JASS Session / Jam Jazz — 27/11/2026 à 21h30 — JASS CLUB, 141 Rue de Tolbiac, Paris"
 }
 ```
-
-*(Les `\n` sont des sauts de ligne JSON : affichés dans un vrai client, ils rendent une liste lisible.)*
