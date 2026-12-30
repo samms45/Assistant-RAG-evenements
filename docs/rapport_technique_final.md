@@ -275,18 +275,20 @@ Le système est évalué de **deux façons complémentaires** : une évaluation 
 
 ### Résultats obtenus
 
-**Quantitatif :**
-- **Answer relevancy ≈ 0.80** → les réponses sont **pertinentes**.
-- **Faithfulness ≈ 0.9** → les réponses sont **bien ancrées** dans les événements (peu d'hallucination).
+**Évaluation manuelle : 78 %** sur les 16 questions — **11 correctes, 3 partielles, 2 incorrectes**. Par catégorie : critère simple 100 %, piège 100 % (anti-hallucination), multicritère 50 %, question vague 50 %. Le système est **solide sur les questions simples et les pièges**, plus faible sur le **multicritère et le temporel** (« ce week-end »).
 
-> **Point de rigueur.** Une première mesure donnait une fidélité artificiellement basse (**≈ 0.33**) : le contexte fourni à Ragas était **incomplet** (il manquait la date et le lieu, pourtant cités dans les réponses), donc Ragas jugeait ces informations « non appuyées ». Après **correction de l'évaluation** (contexte complet, métadonnées incluses), la fidélité remonte à **≈ 0.9**. Le biais venait donc de **l'évaluation**, pas du RAG.
+**Évaluation automatique (Ragas) :**
+- **Answer relevancy ≈ 0,80** (sur 12 questions notées) → pertinence **stable et fiable**.
+- **Faithfulness ≈ 0,33** (sur 12 notées) → à **nuancer** : le juge (lui-même un `flash-lite`) est léger et **pénalise des réponses correctes** citant un événement **hors des 5 passages récupérés**.
+
+> **Point clé — la lecture croisée.** Les deux méthodes mesurent des choses différentes : le manuel juge « les bons événements sont-ils listés ? », la faithfulness « chaque affirmation est-elle tracée dans les 5 passages ? ». Exemple : la réponse jazz est **correcte pour un humain**, mais sa faithfulness est basse car elle cite un concert absent des 5 passages. **La machine attrape ce que l'œil laisse passer** — c'est le croisement des deux qui qualifie le système, pas un score isolé. *Piste : filtres métadonnées (date/lieu) pour aligner contexte et réponse.*
 
 **Qualitatif (exemples de la démo) :**
 - ✅ *« des concerts de jazz à Paris ? »* → liste de concerts réels (titre, date, lieu).
 - ✅ *« une soirée pour danser ? »* → remonte des événements pertinents **même sans le mot exact** (force de la recherche sémantique).
 - ✅ *« des matchs de foot ? »* → *« aucun événement ne correspond »* → **anti-hallucination** : le système n'invente pas.
 
-*(Note : l'évaluation est volontairement menée sur un petit échantillon à cause du quota gratuit Gemini — voir § 8.)*
+*(Note : 4 questions ne sont pas notées — quota gratuit Gemini (erreur 503) ou réponse trop courte ; les moyennes portent sur les 12 questions notées — voir § 8.)*
 
 ---
 
@@ -295,7 +297,7 @@ Le système est évalué de **deux façons complémentaires** : une évaluation 
 ### Ce qui fonctionne bien
 
 - **POC RAG complet** : récupération Open Agenda, nettoyage, index Faiss, chaîne LangChain, API, Docker.
-- **Anti-hallucination** : le prompt d'ancrage évite les réponses inventées (vérifié en démo + faithfulness ≈ 0.9).
+- **Anti-hallucination** : le prompt d'ancrage évite les réponses inventées (vérifié en démo + **100 % sur les questions pièges** de l'éval manuelle).
 - **Réponses pertinentes** (relevancy ≈ 0.80) et **bien mises en forme** (liste claire, dates lisibles — piloté par le prompt).
 - **Qualité outillée** : tests unitaires + fonctionnels, évaluation Ragas, CI GitHub Actions (seuil + résultats archivés).
 - **Reproductible** : index commité, Docker, snapshot figé.
